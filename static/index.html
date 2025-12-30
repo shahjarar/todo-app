@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: white;
+            --border-color: #e0e0e0;
+            --input-bg: white;
+            --hover-bg: #fafafa;
+            --primary-color: #4a90d9;
+            --primary-hover: #3a7bc8;
+            --completed-color: #999;
+            --shadow: rgba(0,0,0,0.1);
+            --tag-bg: #e3f2fd;
+            --tag-text: #1976d2;
+            --priority-high-bg: #ffebee;
+            --priority-high-text: #c62828;
+            --priority-medium-bg: #fff3e0;
+            --priority-medium-text: #ef6c00;
+            --priority-low-bg: #e8f5e9;
+            --priority-low-text: #2e7d32;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --text-color: #e0e0e0;
+            --card-bg: #16213e;
+            --border-color: #2d3a5f;
+            --input-bg: #0f3460;
+            --hover-bg: #1f2b4d;
+            --primary-color: #5da3e8;
+            --primary-hover: #4a90d9;
+            --completed-color: #666;
+            --shadow: rgba(0,0,0,0.3);
+            --tag-bg: #1a3a5c;
+            --tag-text: #5da3e8;
+            --priority-high-bg: #4a2020;
+            --priority-high-text: #ff6b6b;
+            --priority-medium-bg: #4a3520;
+            --priority-medium-text: #ffb74d;
+            --priority-low-bg: #204a2e;
+            --priority-low-text: #81c784;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+        }
+
+        .theme-toggle .icon {
+            font-size: 18px;
+        }
+
+        .add-task {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px var(--shadow);
+            margin-bottom: 20px;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .add-task input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .add-task input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .add-task-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-task-row input,
+        .add-task-row select {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .add-task-row input:focus,
+        .add-task-row select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .add-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .search-box {
+            flex: 1;
+            padding: 8px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .task-list {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px var(--shadow);
+            overflow: hidden;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s;
+            background: var(--card-bg);
+        }
+
+        .task:hover {
+            background: var(--hover-bg);
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task.completed .task-title {
+            text-decoration: line-through;
+            color: var(--completed-color);
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox:hover {
+            border-color: var(--primary-color);
+        }
+
+        .task.completed .task-checkbox {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .task-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            display: none;
+        }
+
+        .task.completed .task-checkbox::after {
+            display: block;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            color: var(--text-color);
+            margin-bottom: 4px;
+            cursor: pointer;
+            padding: 2px 5px;
+            margin: -2px -5px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .task-title:hover {
+            background: var(--hover-bg);
+        }
+
+        .task-title.editing {
+            background: var(--input-bg);
+            border: 2px solid var(--primary-color);
+            margin: -2px -5px;
+            padding: 1px 4px;
+        }
+
+        .task-title-input {
+            width: 100%;
+            padding: 2px 5px;
+            border: none;
+            font-size: 16px;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        .task-title-input:focus {
+            outline: none;
+        }
+
+        .task-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .meta-edit {
+            cursor: pointer;
+            padding: 1px 4px;
+            border-radius: 3px;
+            transition: background 0.2s;
+            font-size: 11px;
+            opacity: 0.6;
+            color: var(--text-color);
+        }
+
+        .meta-edit:hover {
+            background: var(--border-color);
+            opacity: 1;
+        }
+
+        .meta-input {
+            font-size: 12px;
+            padding: 2px 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 100px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .meta-select {
+            font-size: 12px;
+            padding: 2px 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .task-priority {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: var(--priority-high-bg);
+            color: var(--priority-high-text);
+        }
+
+        .priority-medium {
+            background: var(--priority-medium-bg);
+            color: var(--priority-medium-text);
+        }
+
+        .priority-low {
+            background: var(--priority-low-bg);
+            color: var(--priority-low-text);
+        }
+
+        .task-due {
+            font-size: 12px;
+            color: var(--completed-color);
+        }
+
+        .task-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .task-tag {
+            font-size: 11px;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-size: 16px;
+        }
+
+        .task-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .delete-btn:hover {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90d9;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 600px) {
+            .add-task-row {
+                flex-direction: column;
+            }
+
+            .task {
+                flex-wrap: wrap;
+            }
+
+            .task-actions {
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: 10px;
+            }
+        }
+
+        /* Drag and Drop Styles */
+        .task-list.dragging .task {
+            opacity: 0.5;
+        }
+
+        .task.dragging {
+            opacity: 0.3;
+            background: #e3f2fd;
+        }
+
+        .task.drag-over {
+            border-top: 3px solid #4a90d9;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            padding: 5px 8px;
+            color: #999;
+            font-size: 18px;
+            margin-right: 5px;
+            user-select: none;
+        }
+
+        .drag-handle:hover {
+            color: #4a90d9;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .order-hint {
+            font-size: 11px;
+            color: #999;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Todo App</h1>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span class="icon" id="theme-icon">🌙</span>
+                <span id="theme-text">Dark</span>
+            </button>
+        </div>
+
+        <div class="add-task">
+            <input type="text" id="taskTitle" placeholder="What needs to be done?">
+            <div class="add-task-row">
+                <input type="text" id="taskDue" placeholder="Due date (YYYY-MM-DD)">
+                <select id="taskPriority">
+                    <option value="high">High Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                </select>
+                <input type="text" id="taskTags" placeholder="Tags (comma separated)">
+                <button class="add-btn" onclick="addTask()">Add Task</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search tasks..." oninput="filterTasks()">
+            <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+            <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+            <button class="filter-btn" onclick="setFilter('completed', this)">Completed</button>
+        </div>
+
+        <div class="task-list" id="taskList">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <p>No tasks yet. Add one above!</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="activeCount">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let currentFilter = 'all';
+
+        async function loadTasks() {
+            const response = await fetch('/api/tasks');
+            tasks = await response.json();
+            renderTasks();
+        }
+
+        async function addTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const dueDate = document.getElementById('taskDue').value.trim();
+            const priority = document.getElementById('taskPriority').value;
+            const tagsInput = document.getElementById('taskTags').value.trim();
+
+            if (!title) {
+                alert('Please enter a task title');
+                return;
+            }
+
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+
+            await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title,
+                    completed: false,
+                    priority,
+                    due_date: dueDate || null,
+                    tags
+                })
+            });
+
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDue').value = '';
+            document.getElementById('taskTags').value = '';
+
+            loadTasks();
+        }
+
+        async function toggleTask(id) {
+            await fetch(`/api/tasks/${id}/toggle`, { method: 'POST' });
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            if (confirm('Delete this task?')) {
+                await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+                loadTasks();
+            }
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderTasks();
+        }
+
+        function filterTasks() {
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+
+            let filteredTasks = tasks.filter(task => {
+                if (currentFilter === 'active' && task.completed) return false;
+                if (currentFilter === 'completed' && !task.completed) return false;
+                if (searchTerm) {
+                    const titleMatch = task.title.toLowerCase().includes(searchTerm);
+                    const tagMatch = task.tags && task.tags.some(t => t.toLowerCase().includes(searchTerm));
+                    if (!titleMatch && !tagMatch) return false;
+                }
+                return true;
+            });
+
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('activeCount').textContent = total - completed;
+            document.getElementById('completedCount').textContent = completed;
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <p>${searchTerm ? 'No tasks match your search' : 'No tasks yet. Add one above!'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = filteredTasks.map((task, index) => `
+                <div class="task ${task.completed ? 'completed' : ''}" data-id="${task.id}" draggable="true" data-index="${index}">
+                    <span class="drag-handle" onmousedown="startDrag(event, ${index})">⋮⋮</span>
+                    <div class="task-checkbox" onclick="toggleTask(${task.id})"></div>
+                    <div class="task-content">
+                        <div class="task-title" onclick="editTitle(${task.id})" id="title-${task.id}">${escapeHtml(task.title)}</div>
+                        <div class="task-meta-row">
+                            <span class="task-priority priority-${task.priority}" id="priority-display-${task.id}">${task.priority}</span>
+                            <select class="meta-select" id="priority-${task.id}" style="display:none" onchange="savePriority(${task.id}, this.value)">
+                                <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High</option>
+                                <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                                <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low</option>
+                            </select>
+                            ${task.due_date ? `<span class="task-due" id="due-display-${task.id}">Due: ${task.due_date}</span>` : `<span class="task-due" id="due-display-${task.id}" style="display:none">Due: </span>`}
+                            <input type="text" class="meta-input" id="due-${task.id}" style="display:none" placeholder="YYYY-MM-DD" value="${task.due_date || ''}" onblur="saveDueDate(${task.id}, this.value)" onkeypress="if(event.key==='Enter')saveDueDate(${task.id}, this.value)">
+                            ${task.tags && task.tags.length ? `
+                                <div class="task-tags" id="tags-display-${task.id}">
+                                    ${task.tags.map(t => `<span class="task-tag">${escapeHtml(t)}</span>`).join('')}
+                                </div>
+                            ` : `<div class="task-tags" id="tags-display-${task.id}" style="display:none"></div>`}
+                            <input type="text" class="meta-input" id="tags-${task.id}" style="display:none" placeholder="tags..." value="${(task.tags || []).join(', ')}" onblur="saveTags(${task.id}, this.value)" onkeypress="if(event.key==='Enter')saveTags(${task.id}, this.value)">
+                            <span class="meta-edit" onclick="toggleMetaEdit(${task.id})" id="meta-edit-${task.id}">✎ Edit</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn delete-btn" onclick="deleteTask(${task.id})" title="Delete">🗑</button>
+                    </div>
+                </div>
+            `).join('');
+
+            initDragAndDrop();
+
+        function toggleMetaEdit(id) {
+            const editBtn = document.getElementById(`meta-edit-${id}`);
+            const priorityDisplay = document.getElementById(`priority-display-${id}`);
+            const prioritySelect = document.getElementById(`priority-${id}`);
+            const dueDisplay = document.getElementById(`due-display-${id}`);
+            const dueInput = document.getElementById(`due-${id}`);
+            const tagsDisplay = document.getElementById(`tags-display-${id}`);
+            const tagsInput = document.getElementById(`tags-${id}`);
+
+            if (prioritySelect.style.display === 'none') {
+                priorityDisplay.style.display = 'none';
+                prioritySelect.style.display = 'inline-block';
+                dueDisplay.style.display = 'none';
+                dueInput.style.display = 'inline-block';
+                tagsDisplay.style.display = 'none';
+                tagsInput.style.display = 'inline-block';
+                editBtn.textContent = '✓ Done';
+                setTimeout(() => dueInput.focus(), 100);
+            } else {
+                savePriority(id, prioritySelect.value);
+                saveDueDate(id, dueInput.value);
+                saveTags(id, tagsInput.value);
+            }
+        }
+
+        async function editTitle(id) {
+            const titleEl = document.getElementById(`title-${id}`);
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const originalText = titleEl.textContent;
+            titleEl.innerHTML = `<input type="text" class="task-title-input" value="${escapeHtml(task.title)}" id="title-input-${id}">`;
+            titleEl.classList.add('editing');
+
+            const input = document.getElementById(`title-input-${id}`);
+            input.focus();
+            input.select();
+
+            input.onblur = function() {
+                saveTitle(id, input.value);
+            };
+            input.onkeypress = function(e) {
+                if (e.key === 'Enter') {
+                    saveTitle(id, input.value);
+                }
+            };
+        }
+
+        async function saveTitle(id, newTitle) {
+            const titleEl = document.getElementById(`title-${id}`);
+            if (!newTitle.trim()) {
+                const task = tasks.find(t => t.id === id);
+                titleEl.textContent = task ? task.title : '';
+                titleEl.classList.remove('editing');
+                return;
+            }
+
+            await fetch(`/api/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: newTitle.trim() })
+            });
+            loadTasks();
+        }
+
+        async function savePriority(id, priority) {
+            const priorityDisplay = document.getElementById(`priority-display-${id}`);
+            const prioritySelect = document.getElementById(`priority-${id}`);
+            const dueDisplay = document.getElementById(`due-display-${id}`);
+            const dueInput = document.getElementById(`due-${id}`);
+            const tagsDisplay = document.getElementById(`tags-display-${id}`);
+            const tagsInput = document.getElementById(`tags-${id}`);
+            const editBtn = document.getElementById(`meta-edit-${id}`);
+
+            priorityDisplay.textContent = priority;
+            priorityDisplay.className = `task-priority priority-${priority}`;
+            priorityDisplay.style.display = 'inline-block';
+            prioritySelect.style.display = 'none';
+            dueDisplay.style.display = 'inline-block';
+            dueInput.style.display = 'none';
+            tagsDisplay.style.display = 'flex';
+            tagsInput.style.display = 'none';
+            editBtn.textContent = '✎ Edit';
+
+            await fetch(`/api/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ priority })
+            });
+            loadTasks();
+        }
+
+        async function saveDueDate(id, dueDate) {
+            const dueDisplay = document.getElementById(`due-display-${id}`);
+            if (dueDate.trim()) {
+                dueDisplay.textContent = `Due: ${dueDate.trim()}`;
+                dueDisplay.style.display = 'inline-block';
+            } else {
+                dueDisplay.style.display = 'none';
+            }
+
+            await fetch(`/api/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ due_date: dueDate.trim() || null })
+            });
+            loadTasks();
+        }
+
+        async function saveTags(id, tagsStr) {
+            const tagsDisplay = document.getElementById(`tags-display-${id}`);
+            const tags = tagsStr.split(',').map(t => t.trim()).filter(t => t);
+
+            if (tags.length) {
+                tagsDisplay.innerHTML = tags.map(t => `<span class="task-tag">${escapeHtml(t)}</span>`).join('');
+                tagsDisplay.style.display = 'flex';
+            } else {
+                tagsDisplay.style.display = 'none';
+            }
+
+            await fetch(`/api/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tags })
+            });
+            loadTasks();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Drag and Drop
+        let draggedIndex = null;
+
+        function startDrag(event, index) {
+            event.preventDefault();
+            draggedIndex = index;
+
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', endDrag);
+
+            const taskList = document.getElementById('taskList');
+            taskList.classList.add('dragging');
+        }
+
+        function onDrag(event) {
+            const taskList = document.getElementById('taskList');
+            const taskElements = taskList.querySelectorAll('.task');
+            const dragElement = taskElements[draggedIndex];
+
+            if (!dragElement) return;
+
+            dragElement.classList.add('dragging');
+
+            taskElements.forEach(task => {
+                task.classList.remove('drag-over');
+            });
+
+            let closestTask = null;
+            let closestOffset = Number.MAX_VALUE;
+
+            taskElements.forEach(task => {
+                if (task === dragElement) return;
+
+                const rect = task.getBoundingClientRect();
+                const offset = event.clientY - rect.top - rect.height / 2;
+
+                if (Math.abs(offset) < closestOffset && offset > 0) {
+                    closestOffset = offset;
+                    closestTask = task;
+                }
+            });
+
+            if (closestTask) {
+                closestTask.classList.add('drag-over');
+            }
+        }
+
+        function endDrag(event) {
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', endDrag);
+
+            const taskList = document.getElementById('taskList');
+            taskList.classList.remove('dragging');
+
+            const dragOverTask = taskList.querySelector('.drag-over');
+
+            if (dragOverTask && draggedIndex !== null) {
+                const targetIndex = parseInt(dragOverTask.dataset.index);
+
+                if (draggedIndex !== targetIndex) {
+                    reorderTasks(draggedIndex, targetIndex);
+                }
+            }
+
+            draggedIndex = null;
+        }
+
+        function initDragAndDrop() {
+            const taskList = document.getElementById('taskList');
+            const taskElements = taskList.querySelectorAll('.task');
+
+            taskElements.forEach(task => {
+                task.addEventListener('dragstart', handleDragStart);
+                task.addEventListener('dragend', handleDragEnd);
+                task.addEventListener('dragover', handleDragOver);
+                task.addEventListener('dragleave', handleDragLeave);
+                task.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(event) {
+            this.classList.add('dragging');
+            event.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(event) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.task').forEach(t => t.classList.remove('drag-over'));
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragLeave(event) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            this.classList.remove('drag-over');
+
+            const dragElement = document.querySelector('.task.dragging');
+            if (!dragElement) return;
+
+            const fromIndex = parseInt(dragElement.dataset.index);
+            const toIndex = parseInt(this.dataset.index);
+
+            if (fromIndex !== toIndex) {
+                reorderTasks(fromIndex, toIndex);
+            }
+        }
+
+        async function reorderTasks(fromIndex, toIndex) {
+            const taskIds = tasks.map(t => t.id);
+            const [movedId] = taskIds.splice(fromIndex, 1);
+            taskIds.splice(toIndex, 0, movedId);
+
+            await fetch('/api/tasks/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task_ids: taskIds })
+            });
+
+            loadTasks();
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                text.textContent = 'Dark';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                icon.textContent = '☀️';
+                text.textContent = 'Light';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                icon.textContent = '☀️';
+                text.textContent = 'Light';
+            } else {
+                icon.textContent = '🌙';
+                text.textContent = 'Dark';
+            }
+        }
+
+        document.getElementById('taskTitle').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        initTheme();
+        loadTasks();
+    </script>
+</body>
+</html>
