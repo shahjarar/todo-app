@@ -2,7 +2,7 @@
 
 ## Project: Todo Application (Hakathon II - Phase I)
 
-**Version:** 1.0.0
+**Version:** 1.3.0
 **Status:** Approved Phase I
 **Phase:** II - Deployment Setup
 
@@ -334,7 +334,8 @@ App Live at railway.app URL
 - [x] Dockerfile created
 - [x] Railway deployment configured
 - [x] CI/CD pipeline established
-- [ ] Application deployed to production URL
+- [ ] Repository pushed to GitHub
+- [ ] Application deployed to Railway
 - [ ] Data persistence verified
 
 ---
@@ -345,8 +346,10 @@ App Live at railway.app URL
 |---------|------|-------------|
 | 1.0.0 | 2025-12-30 | Initial Phase I spec |
 | 1.1.0 | 2025-12-30 | Added Phase II deployment specs |
+| 1.2.0 | 2025-12-30 | Phase II prep: Dockerfile, Railway config, CI/CD created (paused for spec review) |
+| 1.3.0 | 2025-12-30 | Phase II in progress: Push to GitHub blocked - repo not created |
 
 ---
 
-*Constitution Version: 1.1.0*
+*Constitution Version: 1.3.0*
 *Phase: II - Deployment Setup*
